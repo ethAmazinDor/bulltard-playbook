@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Bulltard Plan" />
+<meta name="theme-color" content="#09090b" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<title>Bulltard Morning Playbook</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --card: #141418;
+    --sec: #1e1e24;
+    --border: #2a2a33;
+    --fg: #f4f4f5;
+    --muted: #a1a1aa;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.12);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.13);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.13);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.13);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--fg);
+    font-family: var(--sans); font-size: 14px; line-height: 1.42;
+    min-height: 100vh;
+  }
+  .app {
+    max-width: 480px; margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) 14px calc(86px + env(safe-area-inset-bottom)) 14px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand span { color: var(--green); }
+  .date-pill {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    background: var(--card); border: 1px solid var(--border);
+    padding: 4px 9px; border-radius: 99px;
+  }
+
+  .tab-pane { display: none; flex-direction: column; gap: 12px; }
+  .tab-pane.active { display: flex; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 750; margin: 0 0 2px 0; }
+  .card-sub { font-size: 11.5px; color: var(--muted); margin: 0 0 10px 0; }
+  .lbl {
+    display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--muted); margin-bottom: 5px;
+  }
+
+  /* MANTRA */
+  .mantra {
+    background: linear-gradient(135deg, rgba(34,197,94,0.11), rgba(59,130,246,0.08));
+    border: 1px solid rgba(34,197,94,0.3);
+    border-radius: var(--radius); padding: 13px 14px; cursor: pointer;
+  }
+  .mantra-tag {
+    font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--green); display: flex; justify-content: space-between; margin-bottom: 5px;
+  }
+  .mantra-txt { font-size: 13px; font-weight: 600; color: var(--fg); line-height: 1.45; }
+
+  /* PACE RING / STRIP */
+  .pace-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat-box {
+    background: var(--sec); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 6px; text-align: center; min-width: 0;
+  }
+  .stat-val { font-family: var(--mono); font-size: 17px; font-weight: 800; }
+  .stat-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .warn { color: var(--amber); }
+  .info { color: var(--blue); }
+
+  .prog-track {
+    height: 7px; background: var(--sec); border-radius: 99px; overflow: hidden;
+    margin-top: 10px; border: 1px solid var(--border);
+  }
+  .prog-fill { height: 100%; background: var(--green); border-radius: 99px; transition: width 0.2s, background 0.2s; }
+
+  /* SEGMENTED CONTROLS */
+  .seg {
+    display: flex; gap: 4px; background: var(--sec);
+    padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+  }
+  .seg-btn {
+    flex: 1; border: 0; background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 700; padding: 9px 6px; border-radius: 7px;
+    cursor: pointer; font-family: inherit;
+  }
+  .seg-btn.active { background: var(--card); color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+
+  .banner {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 12px; line-height: 1.45;
+    background: var(--green-bg); border: 1px solid rgba(34,197,94,0.3);
+  }
+  .banner.bear { background: var(--red-bg); border-color: rgba(239,68,68,0.35); }
+  .banner.vix { background: var(--amber-bg); border-color: rgba(245,158,11,0.35); }
+
+  /* CHECKLIST ITEMS */
+  .chk-list { display: flex; flex-direction: column; gap: 8px; }
+  .chk {
+    display: flex; align-items: flex-start; gap: 11px;
+    background: var(--sec); border: 1px solid var(--border);
+    border-radius: 11px; padding: 11px 12px; cursor: pointer; user-select: none;
+  }
+  .chk.on { background: var(--green-bg); border-color: var(--green); }
+  .box {
+    width: 22px; height: 22px; min-width: 22px; border-radius: 6px; margin-top: 1px;
+    border: 2px solid #52525b; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900; color: transparent;
+  }
+  .chk.on .box { background: var(--green); border-color: var(--green); color: #052e16; }
+  .chk-t { font-size: 13px; font-weight: 700; }
+  .chk-d { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .gate-pill {
+    font-family: var(--mono); font-size: 11px; font-weight: 800;
+    padding: 4px 10px; border-radius: 99px;
+    background: var(--red-bg); color: var(--red); border: 1px solid var(--red);
+  }
+  .gate-pill.go { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+
+  /* INPUTS */
+  .inp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .inp {
+    width: 100%; background: var(--sec); color: var(--fg);
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 11px; font-family: var(--mono); font-size: 14px; font-weight: 700;
+    outline: none;
+  }
+  .inp:focus { border-color: var(--blue); }
+  select.inp { font-family: var(--sans); font-weight: 600; }
+  .presets { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+  .pbtn {
+    border: 1px solid var(--border); background: var(--sec); color: var(--muted);
+    font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+    padding: 5px 10px; border-radius: 99px; cursor: pointer;
+  }
+  .pbtn.active { border-color: var(--blue); color: var(--fg); background: var(--blue-bg); }
+
+  .out-box {
+    margin-top: 10px; background: var(--sec); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 12px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .out-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; gap: 8px; }
+  .out-k { color: var(--muted); }
+  .out-v { font-family: var(--mono); font-weight: 800; text-align: right; }
+
+  .alert-box {
+    display: none; margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+    font-size: 12px; font-weight: 600; background: var(--red-bg); color: var(--red);
+    border: 1px solid var(--red);
+  }
+
+  .btn-primary {
+    width: 100%; margin-top: 10px; border: 0; border-radius: 10px;
+    background: var(--green); color: #052e16; font-weight: 800; font-size: 14px;
+    padding: 12px; cursor: pointer; font-family: inherit;
+  }
+  .btn-ghost {
+    border: 1px solid var(--border); background: transparent; color: var(--muted);
+    font-size: 11.5px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+  }
+
+  /* TRADE LOG LIST */
+  .log-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 11px; background: var(--sec); border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .log-sym { font-family: var(--mono); font-weight: 800; font-size: 13.5px; }
+  .log-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tag {
+    display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 5px; margin-right: 4px; margin-top: 3px;
+  }
+  .tag.g { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34,197,94,0.35); }
+  .tag.r { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+  .tag.b { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(59,130,246,0.35); }
+
+  /* RULES MATRIX */
+  .rule-row {
+    padding: 10px 11px; background: var(--sec); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 8px;
+  }
+  .rule-row:last-child { margin-bottom: 0; }
+  .rule-h { display: flex; justify-content: space-between; align-items: center; font-weight: 750; font-size: 13px; margin-bottom: 4px; }
+  .rule-b { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  /* BOTTOM NAV */
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: rgba(14,14,18,0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom)) 10px;
+    display: flex; justify-content: space-around; max-width: 480px; margin: 0 auto; z-index: 50;
+  }
+  .nav-btn {
+    border: 0; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10.5px; font-weight: 700; cursor: pointer; padding: 4px 12px; font-family: inherit;
+  }
+  .nav-btn .ico { font-size: 18px; line-height: 1; }
+  .nav-btn.active { color: var(--green); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">Bulltard <span>Playbook</span></div>
+    <div class="date-pill" id="today-pill">--</div>
+  </div>
+
+  <!-- TAB 1: MORNING -->
+  <section class="tab-pane active" id="tab-morning">
+    <div class="mantra" id="mantra-card">
+      <div class="mantra-tag"><span>DAILY MINDSET</span><span>TAP FOR NEXT →</span></div>
+      <div class="mantra-txt" id="mantra-txt"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div>
+          <div class="card-title">This Week’s Pace</div>
+          <div class="card-sub" style="margin:0;" id="week-label">Week of --</div>
+        </div>
+        <span class="tag g" id="pace-badge">ON PACE</span>
+      </div>
+      <div class="pace-grid">
+        <div class="stat-box">
+          <div class="stat-val info" id="m-wk-cnt">0/4</div>
+          <div class="stat-lbl">Trades / Cap</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val pos" id="m-wk-clean">0</div>
+          <div class="stat-lbl">Violations</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="m-wk-pnl">$0</div>
+          <div class="stat-lbl">Week P&amp;L</div>
+        </div>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="pace-bar" style="width:0%"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Today’s Market Regime (Rule #1)</div>
+      <div class="card-sub">Check SPY &amp; QQQ on the Daily chart before opening an option chain</div>
+      <div class="seg" id="reg-seg">
+        <button class="seg-btn active" data-reg="up">&gt;21 EMA</button>
+        <button class="seg-btn" data-reg="down">&lt;21 EMA</button>
+        <button class="seg-btn" data-reg="vix">VIX 25+</button>
+      </div>
+      <div class="banner" id="reg-banner"></div>
+      <div class="pace-grid" style="margin-top:10px;">
+        <div class="stat-box">
+          <div class="stat-val info" id="m-max-risk">$210</div>
+          <div class="stat-lbl">Max Risk/Trade</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val pos" id="m-max-open">$1,200</div>
+          <div class="stat-lbl">Max Open Book</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val neg" id="m-day-lock">-$150</div>
+          <div class="stat-lbl">Daily Stop</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div>
+          <div class="card-title">60-Second Morning Ritual</div>
+          <div class="card-sub" style="margin:0;">Auto-resets every morning</div>
+        </div>
+        <span class="tag b" id="ritual-cnt">0/4</span>
+      </div>
+      <div class="chk-list" id="ritual-list">
+        <div class="chk" data-r="1"><div class="box">✓</div><div><div class="chk-t">Check SPY / QQQ vs. Daily 21 EMA</div><div class="chk-d">Set today’s regime above. Below 21 EMA = zero short-term Calls.</div></div></div>
+        <div class="chk" data-r="2"><div class="box">✓</div><div><div class="chk-t">Check VIX &amp; Sector Leaders</div><div class="chk-d">VIX &lt; 16 = stay patient &amp; small. VIX 25+ = prime put-spread/LEAP window.</div></div></div>
+        <div class="chk" data-r="3"><div class="box">✓</div><div><div class="chk-t">Close 1-Min Chart · Review Open Positions on Daily</div><div class="chk-d">Confirm 8/21 EMA alerts &amp; GTC -30% stops. Never cancel a red stop.</div></div></div>
+        <div class="chk" data-r="4"><div class="box">✓</div><div><div class="chk-t">Commit: Zero 0–5 DTE · Zero Averaging Down</div><div class="chk-d">Wait for an A+ 14+ DTE setup. Sitting in cash is a winning position.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PRE-TRADE GATE & SIZING -->
+  <section class="tab-pane" id="tab-trade">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div>
+          <div class="card-title">Pre-Trade 6-Gate Check</div>
+          <div class="card-sub" style="margin:0;">All 6 required before clicking Buy/Sell</div>
+        </div>
+        <span class="gate-pill" id="gate-pill">0/6 · NO TRADE</span>
+      </div>
+      <div class="chk-list" id="gate-list">
+        <div class="chk" data-g="1"><div class="box">✓</div><div><div class="chk-t">14+ DTE Minimum (Zero 0–5 DTE)</div><div class="chk-d">21–60 DTE ideal. No 0DTE SPXW/SPY/QQQ or Friday weeklies.</div></div></div>
+        <div class="chk" data-g="2"><div class="box">✓</div><div><div class="chk-t">Matches Daily 21 EMA Regime</div><div class="chk-d">No dip-buying Calls when SPY/QQQ are below 21 EMA.</div></div></div>
+        <div class="chk" data-g="3"><div class="box">✓</div><div><div class="chk-t">Flow + Daily Chart Confirm (RSI &lt; 70)</div><div class="chk-d">Longs above daily 8/21 EMA; short puts below gap-fill / 21–50 DMA.</div></div></div>
+        <div class="chk" data-g="4"><div class="box">✓</div><div><div class="chk-t">Liquid Large-Cap &amp; Premium ≥ $0.75</div><div class="chk-d">Focus watchlist only. Zero sub-$0.50 lottery tickets.</div></div></div>
+        <div class="chk" data-g="5"><div class="box">✓</div><div><div class="chk-t">Single Entry ≤ Max Risk · Exit Set</div><div class="chk-d">Zero averaging down. 8/21 EMA alert + GTC -30% hard stop ready.</div></div></div>
+        <div class="chk" data-g="6"><div class="box">✓</div><div><div class="chk-t">Within 4/wk Cap &amp; 1st Shot on Contract</div><div class="chk-d">Not chasing a prior loss. Ready to hold multi-day.</div></div></div>
+      </div>
+      <div style="text-align:right;margin-top:8px;">
+        <button class="btn-ghost" id="reset-gates">Reset 6 Gates</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Spread &amp; Position Sizer</div>
+      <div class="card-sub">Settings save automatically on your phone</div>
+
+      <label class="lbl" for="acct-inp">Account Balance ($)</label>
+      <input class="inp" id="acct-inp" type="number" min="500" step="250" value="3000" />
+      <div class="presets" id="acct-presets">
+        <button class="pbtn" data-v="2000">$2k</button>
+        <button class="pbtn active" data-v="3000">$3k</button>
+        <button class="pbtn" data-v="5000">$5k</button>
+        <button class="pbtn" data-v="10000">$10k</button>
+        <button class="pbtn" data-v="25000">$25k</button>
+      </div>
+
+      <label class="lbl" style="margin-top:10px;">Webull Options Level</label>
+      <div class="seg" id="lvl-seg">
+        <button class="seg-btn active" data-lvl="L3">Level 3 (Spreads)</button>
+        <button class="seg-btn" data-lvl="L2">Level 2 (Longs)</button>
+      </div>
+
+      <label class="lbl" style="margin-top:10px;">Trade Structure</label>
+      <div class="seg" id="strat-seg">
+        <button class="seg-btn active" data-s="pcs">Put Credit</button>
+        <button class="seg-btn" data-s="cds">Call Debit</button>
+        <button class="seg-btn" data-s="long">Long Opt</button>
+      </div>
+
+      <div class="inp-grid">
+        <div id="w-wrap">
+          <label class="lbl" for="w-inp">Width ($)</label>
+          <input class="inp" id="w-inp" type="number" step="0.5" value="2.5" />
+        </div>
+        <div>
+          <label class="lbl" id="px-lbl" for="px-inp">Net Credit ($)</label>
+          <input class="inp" id="px-inp" type="number" step="0.05" value="0.75" />
+        </div>
+      </div>
+
+      <div class="out-box" id="calc-out"></div>
+      <div class="alert-box" id="calc-warn"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: WEEKLY PACE LOG -->
+  <section class="tab-pane" id="tab-log">
+    <div class="card">
+      <div class="card-title">Log a Trade (Weekly Pace Tracker)</div>
+      <div class="card-sub">Keep yourself honest — target ≤4 trades/wk, 0 short-DTE, 0 avg-downs</div>
+      <div class="inp-grid" style="margin-top:4px;">
+        <div>
+          <label class="lbl" for="l-sym">Ticker</label>
+          <input class="inp" id="l-sym" type="text" placeholder="QQQ" style="text-transform:uppercase;" />
+        </div>
+        <div>
+          <label class="lbl" for="l-dte">DTE</label>
+          <input class="inp" id="l-dte" type="number" min="0" value="30" />
+        </div>
+        <div>
+          <label class="lbl" for="l-type">Structure</label>
+          <select class="inp" id="l-type">
+            <option value="Put Credit">Put Credit</option>
+            <option value="Call Debit">Call Debit</option>
+            <option value="Long Call">Long Call</option>
+            <option value="Long Put">Long Put</option>
+            <option value="Risk Reversal">Risk Reversal</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="l-pnl">P&amp;L ($ · 0 if open)</label>
+          <input class="inp" id="l-pnl" type="number" step="5" value="0" />
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;margin-top:10px;font-size:12.5px;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="l-avgdn" /> Averaged down?
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="l-gates" checked /> Passed all 6 gates?
+        </label>
+      </div>
+      <button class="btn-primary" id="add-log-btn">+ Add to This Week’s Log</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="card-title" style="margin:0;">This Week’s Trades</div>
+        <button class="btn-ghost" id="clear-week">Reset Week</button>
+      </div>
+      <div id="log-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: BULLTARD RULES & RECEIPTS -->
+  <section class="tab-pane" id="tab-rules">
+    <div class="card" style="border-color:rgba(34,197,94,0.35);">
+      <div class="card-title">Why You Follow This (Backtested Edge)</div>
+      <div class="card-sub">6.5-month audit · performance ratios &amp; discipline edge</div>
+      <div class="out-box" style="margin-top:0;">
+        <div class="out-row"><span class="out-k">0–5 DTE Churn (92% of vol)</span><span class="out-v neg">0/7 mos green · PF 0.79</span></div>
+        <div class="out-row"><span class="out-k">Averaging Down Into Red</span><span class="out-v neg">25.9% WR · PF 0.11</span></div>
+        <div class="out-row"><span class="out-k">Holding to Expiration ($0)</span><span class="out-v neg">#1 drawdown driver (3.2%)</span></div>
+        <div class="out-row"><span class="out-k">14+ DTE Clean (2.2/wk)</span><span class="out-v pos">54.8% WR · PF 2.48 · +8.2%</span></div>
+        <div class="out-row"><span class="out-k">Drawdown &amp; Fee Drop</span><span class="out-v pos">-97% max DD · -99% fees</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your Watchlist Guardrails</div>
+      <div class="card-sub">Trade where your edge already exists</div>
+      <div style="margin-bottom:8px;">
+        <div class="lbl" style="color:var(--green);">Green-Light Focus</div>
+        <span class="tag g">QQQ</span><span class="tag g">TSLA</span><span class="tag g">NVDA</span><span class="tag g">MSFT</span><span class="tag g">AVGO</span><span class="tag g">AAPL</span><span class="tag g">CAT</span><span class="tag g">RTX</span>
+      </div>
+      <div>
+        <div class="lbl" style="color:var(--red);">Red-Light Avoid</div>
+        <span class="tag r">0DTE SPXW</span><span class="tag r">SPY 0DTE</span><span class="tag r">MU</span><span class="tag r">GOOGL</span><span class="tag r">IWM</span><span class="tag r">&lt;$0.50 Lottos</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bulltard Structure &amp; Exit Matrix</div>
+      <div class="card-sub">Match structure to regime — zero 10% whipsaw stops</div>
+      <div class="rule-row">
+        <div class="rule-h"><span>Bull Put Credit Spread</span><span class="tag g">30–45 DTE · L3</span></div>
+        <div class="rule-b"><b>When:</b> Sideways/uptrend, short put below gap fill or 21/50 DMA (~0.25 Δ).<br/><b>TP:</b> GTC Buy-to-Close at 50–60% profit.<br/><b>Exit:</b> Underlying closes &lt; short strike or 1.5–2× credit loss.</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-h"><span>Call Debit Spread</span><span class="tag g">30–60 DTE · L3</span></div>
+        <div class="rule-b"><b>When:</b> Above 21 EMA on pricey large-caps; cuts cost/theta 30–50%.<br/><b>TP:</b> +40–60% gain or daily RSI &gt; 70.<br/><b>Exit:</b> Daily 8/21 EMA break or -35% debit stop.</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-h"><span>Outright Long Call / Put</span><span class="tag b">21–90+ DTE · L2+</span></div>
+        <div class="rule-b"><b>When:</b> VIX 25+ washout (Calls/LEAPS) or &lt;21 EMA breakdown (QQQ Puts). Min $0.75.<br/><b>TP:</b> +30–50% leg 1; trail daily 8 EMA.<br/><b>Exit:</b> Hard -30% GTC stop (never 10%!) or daily 8/21 EMA close break.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Webull Stop &amp; Alert Setup</div>
+      <div class="card-sub">Do this immediately after every fill</div>
+      <div class="rule-b" style="line-height:1.55;">
+        <b>1. Kill 10% stops:</b> Active Trader cog icon → change preset from 10% to <b>30%–35% GTC</b> (or uncheck Stop on Order Entry).<br/>
+        <b>2. Daily EMA alert:</b> Daily stock chart → right-click at <b>Daily 21 EMA</b> (or 8 EMA) → <b>Add Alert</b> (*Price drops below*).<br/>
+        <b>3. Catastrophe floor:</b> Positions → right-click option → <b>Close</b> → <b>Stop</b> @ 70% of entry → <b>TIF: GTC</b>. Never cancel a red stop.
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="nav" id="bottom-nav">
+  <button class="nav-btn active" data-tab="morning"><span class="ico">☀️</span><span>Morning</span></button>
+  <button class="nav-btn" data-tab="trade"><span class="ico">✅</span><span>Pre-Trade</span></button>
+  <button class="nav-btn" data-tab="log"><span class="ico">📓</span><span>Pace Log</span></button>
+  <button class="nav-btn" data-tab="rules"><span class="ico">📘</span><span>Rules</span></button>
+</nav>
+
+<script>
+const MANTRAS = [
+  "\"I’m not a day trader. A couple weeks at a minimum — if you lose money on weeklies, it is gone.\" — 0–5 DTE was red 7/7 months (PF 0.79); 14+ DTE clean hit PF 2.48 on 96% fewer trades.",
+  "\"Above the daily 21 EMA we’re in an uptrend. Below it, do not be a hero with short-term long calls.\" — Long Calls in chop caused nearly all drawdowns while Puts stayed flat.",
+  "\"Accept reality.\" When the daily 8 EMA breaks the 21 EMA, cut cleanly. Averaging down cut win rate to 26% and caused 14 of the 15 worst drawdowns.",
+  "\"Placing trades for a credit is a life hack — get paid to wait like lowball real estate offers.\" Let theta work FOR you in chop.",
+  "\"Don’t be a pig.\" Take profit when daily RSI gets overheated — there is always another setup.",
+  "\"The hardest part of trading is waiting.\" 2–4 A+ setups per week beats 59 chaotic scalps every single time."
+];
+
+const STORE_KEY = 'bulltard_playbook_v1';
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function getMondayKey() {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  const mon = new Date(d.setDate(diff));
+  return `${mon.getFullYear()}-${String(mon.getMonth()+1).padStart(2,'0')}-${String(mon.getDate()).padStart(2,'0')}`;
+}
+
+function loadState() {
+  const def = {
+    acct: 3000, lvl: 'L3', reg: 'up', strat: 'pcs',
+    width: 2.5, price: 0.75, mantraIdx: new Date().getDate() % MANTRAS.length,
+    ritualDay: getTodayKey(), ritual: [],
+    gates: [],
+    weekKey: getMondayKey(), logs: []
+  };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return def;
+    const s = Object.assign(def, JSON.parse(raw));
+    if (s.ritualDay !== getTodayKey()) { s.ritualDay = getTodayKey(); s.ritual = []; }
+    if (s.weekKey !== getMondayKey()) { s.weekKey = getMondayKey(); s.logs = []; }
+    return s;
+  } catch (e) { return def; }
+}
+let S = loadState();
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function fmt$(v) { return (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString(); }
+
+function renderAll() {
+  // Date header
+  const now = new Date();
+  document.getElementById('today-pill').textContent = now.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  document.getElementById('week-label').textContent = 'Week of ' + S.weekKey;
+  document.getElementById('mantra-txt').textContent = MANTRAS[S.mantraIdx % MANTRAS.length];
+
+  // Weekly pace metrics
+  const wkCnt = S.logs.length;
+  const wkViol = S.logs.filter(x => x.dte < 14 || x.avgdn || !x.gates).length;
+  const wkPnl = S.logs.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
+  const cap = S.reg === 'down' ? 2 : 4;
+  document.getElementById('m-wk-cnt').textContent = `${wkCnt}/${cap}`;
+  document.getElementById('m-wk-cnt').className = 'stat-val ' + (wkCnt > cap ? 'neg' : 'info');
+  document.getElementById('m-wk-clean').textContent = wkViol;
+  document.getElementById('m-wk-clean').className = 'stat-val ' + (wkViol > 0 ? 'neg' : 'pos');
+  document.getElementById('m-wk-pnl').textContent = (wkPnl > 0 ? '+' : '') + fmt$(wkPnl);
+  document.getElementById('m-wk-pnl').className = 'stat-val ' + (wkPnl > 0 ? 'pos' : (wkPnl < 0 ? 'neg' : ''));
+  const pct = Math.min(100, (wkCnt / cap) * 100);
+  const bar = document.getElementById('pace-bar');
+  bar.style.width = pct + '%';
+  bar.style.background = wkCnt > cap || wkViol > 0 ? 'var(--red)' : (wkCnt === cap ? 'var(--amber)' : 'var(--green)');
+  const pb = document.getElementById('pace-badge');
+  if (wkViol > 0) { pb.textContent = 'RULE BREAK'; pb.className = 'tag r'; }
+  else if (wkCnt > cap) { pb.textContent = 'OVER CAP'; pb.className = 'tag r'; }
+  else if (wkCnt === cap) { pb.textContent = 'WEEK DONE'; pb.className = 'tag b'; }
+  else { pb.textContent = 'ON PACE'; pb.className = 'tag g'; }
+
+  // Regime + sizing params
+  document.querySelectorAll('#reg-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.reg === S.reg));
+  let riskPct, openPct, bCls = '', bTxt = '';
+  if (S.reg === 'up') {
+    riskPct = S.acct <= 5000 ? 0.07 : 0.05; openPct = 0.40;
+    bTxt = S.lvl === 'L3'
+      ? '<b>Uptrend (&gt;21 EMA):</b> Green light for 30–45 DTE Bull Put Credit Spreads below support &amp; 30–60 DTE Call Debit Spreads on flow leaders. Skip RSI &gt; 70.'
+      : '<b>Uptrend (L2 Longs):</b> Focus on 21–90 DTE Calls (≥$0.75) pulling back to daily 8/21 EMA. Zero 0–5 DTE.';
+  } else if (S.reg === 'down') {
+    riskPct = S.acct <= 5000 ? 0.04 : 0.03; openPct = 0.25; bCls = 'bear';
+    bTxt = '<b>Defensive (&lt;21 EMA):</b> Bulltard Rule #1 — <b>NO short-term long Calls</b>. Cut risk in half, hold 75% cash, use 30–60 DTE QQQ/SPY puts or sit on hands.';
+  } else {
+    riskPct = S.acct <= 5000 ? 0.08 : 0.06; openPct = 0.50; bCls = 'vix';
+    bTxt = S.lvl === 'L3'
+      ? '<b>VIX 25+ Sweet Spot:</b> Sell 30–60 DTE OTM Put Credit Spreads into fear &amp; pair with 60–120+ DTE Call Debit Spreads/LEAPS once flush stabilizes.'
+      : '<b>VIX 25+ Window (L2):</b> Wait for flush stabilization, then enter 60–180 DTE Calls/LEAPS so IV crush doesn’t wipe you out.';
+  }
+  const maxTrade = Math.max(100, Math.round((S.acct * riskPct) / 10) * 10);
+  const maxOpen = Math.round((S.acct * openPct) / 50) * 50;
+  const dayLock = Math.max(100, Math.round((S.acct * 0.05) / 25) * 25);
+
+  document.getElementById('m-max-risk').textContent = fmt$(maxTrade);
+  document.getElementById('m-max-open').textContent = fmt$(maxOpen);
+  document.getElementById('m-day-lock').textContent = '-' + fmt$(dayLock);
+  const rb = document.getElementById('reg-banner');
+  rb.className = 'banner' + (bCls ? ' ' + bCls : '');
+  rb.innerHTML = bTxt;
+
+  // Ritual checkboxes
+  document.querySelectorAll('#ritual-list .chk').forEach(el => {
+    el.classList.toggle('on', S.ritual.includes(el.dataset.r));
+  });
+  document.getElementById('ritual-cnt').textContent = `${S.ritual.length}/4`;
+
+  // Gate checkboxes
+  document.querySelectorAll('#gate-list .chk').forEach(el => {
+    el.classList.toggle('on', S.gates.includes(el.dataset.g));
+  });
+  const gp = document.getElementById('gate-pill');
+  if (S.gates.length === 6) { gp.textContent = '6/6 · CLEARED'; gp.classList.add('go'); }
+  else { gp.textContent = `${S.gates.length}/6 · NO TRADE`; gp.classList.remove('go'); }
+
+  // Account & Level controls
+  document.getElementById('acct-inp').value = S.acct;
+  document.querySelectorAll('#acct-presets .pbtn').forEach(b => b.classList.toggle('active', Number(b.dataset.v) === S.acct));
+  document.querySelectorAll('#lvl-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.lvl === S.lvl));
+  if (S.lvl === 'L2' && S.strat !== 'long') S.strat = 'long';
+  document.querySelectorAll('#strat-seg .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.s === S.strat);
+    b.style.opacity = (S.lvl === 'L2' && b.dataset.s !== 'long') ? '0.4' : '1';
+  });
+  document.getElementById('w-wrap').style.display = S.strat === 'long' ? 'none' : 'block';
+  document.getElementById('px-lbl').textContent = S.strat === 'pcs' ? 'Net Credit ($)' : (S.strat === 'cds' ? 'Net Debit ($)' : 'Option Ask ($)');
+  document.getElementById('w-inp').value = S.width;
+  document.getElementById('px-inp').value = S.price;
+
+  // Calculator math
+  const out = document.getElementById('calc-out');
+  const warn = document.getElementById('calc-warn');
+  let wMsg = '';
+  const w = Math.max(0.5, Number(S.width) || 2.5);
+  const px = Math.max(0.05, Number(S.price) || 0.75);
+
+  if (S.strat === 'pcs') {
+    const maxL = Math.max(1, (w - px) * 100);
+    const qty = Math.max(0, Math.floor(maxTrade / maxL));
+    const eq = Math.max(1, qty);
+    const ror = (px * 100 / maxL) * 100;
+    const tp = Math.max(0.05, +(px * 0.45).toFixed(2));
+    const stop = Math.min(w, +(px * 2.5).toFixed(2));
+    if (px >= w) wMsg = 'Credit must be below spread width.';
+    else if (qty === 0) wMsg = `1 spread risks $${Math.round(maxL)} (> $${maxTrade} cap). Narrow width or wait.`;
+    else if (ror < 22) wMsg = `Low RoR (${ror.toFixed(0)}%). Aim for ≥25% credit-to-risk.`;
+    out.innerHTML = `
+      <div class="out-row"><span class="out-k">Max Spreads</span><span class="out-v info">${qty} spread${qty===1?'':'s'}</span></div>
+      <div class="out-row"><span class="out-k">Max Risk (Collateral)</span><span class="out-v neg">${fmt$(maxL*eq)} ($${Math.round(maxL)}/ea)</span></div>
+      <div class="out-row"><span class="out-k">Credit (RoR)</span><span class="out-v pos">+${fmt$(px*100*eq)} (${ror.toFixed(0)}%)</span></div>
+      <div class="out-row"><span class="out-k">GTC Profit Take (~55%)</span><span class="out-v pos">Buy back @ $${tp.toFixed(2)}</span></div>
+      <div class="out-row"><span class="out-k">Hard Exit Trigger</span><span class="out-v warn">$${stop.toFixed(2)} or &lt; short strike</span></div>`;
+  } else if (S.strat === 'cds') {
+    const cost = px * 100;
+    const maxG = Math.max(0, (w - px) * 100);
+    const qty = Math.max(0, Math.floor(maxTrade / cost));
+    const eq = Math.max(1, qty);
+    if (px >= w) wMsg = 'Debit must be below spread width.';
+    else if (px / w > 0.52) wMsg = `Paying ${(px/w*100).toFixed(0)}% of width — target ≤45%.`;
+    else if (qty === 0) wMsg = `1 spread costs $${Math.round(cost)} (> $${maxTrade} cap). Narrow width.`;
+    out.innerHTML = `
+      <div class="out-row"><span class="out-k">Max Spreads</span><span class="out-v info">${qty} spread${qty===1?'':'s'}</span></div>
+      <div class="out-row"><span class="out-k">Total Debit (Max Loss)</span><span class="out-v neg">${fmt$(cost*eq)}</span></div>
+      <div class="out-row"><span class="out-k">Target (+50% / Max)</span><span class="out-v pos">$${Math.min(w, px*1.5).toFixed(2)} (+${fmt$(maxG*eq)} max)</span></div>
+      <div class="out-row"><span class="out-k">Hard Stop (-35%)</span><span class="out-v warn">$${(px*0.65).toFixed(2)} or daily 8/21 EMA</span></div>`;
+  } else {
+    const cost = px * 100;
+    const stopLoss = cost * 0.30;
+    const qty = Math.max(0, Math.min(Math.floor((maxTrade * 1.5)/cost), Math.floor(maxTrade/stopLoss), 2));
+    const eq = Math.max(1, qty);
+    if (px < 0.75) wMsg = 'Under $0.75! Cheap OTM options have poor win rates & fast spread/theta decay.';
+    else if (qty === 0) wMsg = `1 contract ($${Math.round(cost)}) exceeds safe size for ${fmt$(S.acct)} account.`;
+    out.innerHTML = `
+      <div class="out-row"><span class="out-k">Max Contracts (Cap 2)</span><span class="out-v info">${qty} contract${qty===1?'':'s'}</span></div>
+      <div class="out-row"><span class="out-k">Total Cost</span><span class="out-v">${fmt$(cost*eq)}</span></div>
+      <div class="out-row"><span class="out-k">Hard GTC Stop (-30%)</span><span class="out-v neg">$${(px*0.7).toFixed(2)} (-${fmt$(stopLoss*eq)})</span></div>
+      <div class="out-row"><span class="out-k">Targets (+35% / +60%)</span><span class="out-v pos">$${(px*1.35).toFixed(2)} / $${(px*1.6).toFixed(2)}</span></div>`;
+  }
+  warn.style.display = wMsg ? 'block' : 'none';
+  warn.textContent = '⚠ ' + wMsg;
+
+  // Pace Log list
+  const list = document.getElementById('log-list');
+  if (!S.logs.length) {
+    list.innerHTML = '<div class="card-sub" style="text-align:center;padding:12px 0;margin:0;">No trades logged this week yet. Patience pays.</div>';
+  } else {
+    list.innerHTML = S.logs.map((t, i) => {
+      const clean = t.dte >= 14 && !t.avgdn && t.gates;
+      const pCls = t.pnl > 0 ? 'pos' : (t.pnl < 0 ? 'neg' : '');
+      return `<div class="log-item">
+        <div>
+          <div class="log-sym">${t.sym} <span style="font-weight:500;color:var(--muted);font-size:12px;">${t.type} · ${t.dte} DTE</span></div>
+          <div class="log-meta">
+            ${clean ? '<span class="tag g">BULLTARD CLEAN</span>' : ''}
+            ${t.dte < 14 ? '<span class="tag r">&lt;14 DTE</span>' : ''}
+            ${t.avgdn ? '<span class="tag r">AVG DOWN</span>' : ''}
+            ${!t.gates ? '<span class="tag r">SKIPPED GATES</span>' : ''}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div class="out-v ${pCls}">${t.pnl === 0 ? 'OPEN' : (t.pnl > 0 ? '+' : '') + fmt$(t.pnl)}</div>
+          <button class="btn-ghost" style="margin-top:4px;padding:2px 6px;font-size:10px;" onclick="delLog(${i})">Remove</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  save();
+}
+
+window.delLog = function(i) { S.logs.splice(i, 1); renderAll(); };
+
+// Navigation
+document.getElementById('bottom-nav').addEventListener('click', e => {
+  const b = e.target.closest('.nav-btn'); if (!b) return;
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + b.dataset.tab));
+  window.scrollTo({ top: 0, behavior: 'instant' });
+});
+
+document.getElementById('mantra-card').addEventListener('click', () => { S.mantraIdx = (S.mantraIdx + 1) % MANTRAS.length; renderAll(); });
+document.getElementById('reg-seg').addEventListener('click', e => { const b = e.target.closest('.seg-btn'); if (!b) return; S.reg = b.dataset.reg; renderAll(); });
+document.getElementById('ritual-list').addEventListener('click', e => {
+  const c = e.target.closest('.chk'); if (!c) return;
+  const id = c.dataset.r;
+  S.ritual = S.ritual.includes(id) ? S.ritual.filter(x => x !== id) : [...S.ritual, id];
+  renderAll();
+});
+document.getElementById('gate-list').addEventListener('click', e => {
+  const c = e.target.closest('.chk'); if (!c) return;
+  const id = c.dataset.g;
+  S.gates = S.gates.includes(id) ? S.gates.filter(x => x !== id) : [...S.gates, id];
+  renderAll();
+});
+document.getElementById('reset-gates').addEventListener('click', () => { S.gates = []; renderAll(); });
+document.getElementById('acct-inp').addEventListener('input', e => { S.acct = Math.max(500, Number(e.target.value) || 3000); renderAll(); });
+document.getElementById('acct-presets').addEventListener('click', e => { const b = e.target.closest('.pbtn'); if (!b) return; S.acct = Number(b.dataset.v); renderAll(); });
+document.getElementById('lvl-seg').addEventListener('click', e => { const b = e.target.closest('.seg-btn'); if (!b) return; S.lvl = b.dataset.lvl; renderAll(); });
+document.getElementById('strat-seg').addEventListener('click', e => {
+  const b = e.target.closest('.seg-btn'); if (!b) return;
+  if (S.lvl === 'L2' && b.dataset.s !== 'long') return;
+  S.strat = b.dataset.s;
+  if (S.strat === 'pcs') { S.width = 2.5; S.price = 0.75; }
+  else if (S.strat === 'cds') { S.width = 5.0; S.price = 1.85; }
+  else { S.price = 2.20; }
+  renderAll();
+});
+document.getElementById('w-inp').addEventListener('input', e => { S.width = Number(e.target.value) || 2.5; renderAll(); });
+document.getElementById('px-inp').addEventListener('input', e => { S.price = Number(e.target.value) || 0.75; renderAll(); });
+document.getElementById('add-log-btn').addEventListener('click', () => {
+  const sym = (document.getElementById('l-sym').value || 'QQQ').trim().toUpperCase();
+  const dte = Number(document.getElementById('l-dte').value) || 0;
+  const type = document.getElementById('l-type').value;
+  const pnl = Number(document.getElementById('l-pnl').value) || 0;
+  const avgdn = document.getElementById('l-avgdn').checked;
+  const gates = document.getElementById('l-gates').checked;
+  S.logs.unshift({ sym, dte, type, pnl, avgdn, gates });
+  document.getElementById('l-sym').value = '';
+  document.getElementById('l-pnl').value = '0';
+  document.getElementById('l-avgdn').checked = false;
+  renderAll();
+});
+document.getElementById('clear-week').addEventListener('click', () => { S.logs = []; renderAll(); });
+
+renderAll();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
